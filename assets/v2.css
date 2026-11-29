@@ -1,0 +1,200 @@
+/* Hand-built pages (Home + Arava), from the Figma "New" section.
+   Desktop = 1440 design (from 1000px up), mobile = 390 design (below 1000px). */
+@import url('fonts/eb-garamond.css');
+
+:root {
+  --ink: #2e2e2e;
+  --serif-ink: #141414;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --serif: "EB Garamond", Garamond, "Times New Roman", serif;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  --ease-in: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fdfdfd; color: var(--ink); }
+body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img, video { display: block; }
+
+/* ---------- shared type ---------- */
+.serif { font-family: var(--serif); font-weight: 400; color: var(--serif-ink); letter-spacing: -0.005em; font-feature-settings: "liga", "kern"; }
+.serif em, .serif .it { font-style: italic; }
+.name { font-size: 28px; line-height: 28.56px; }
+.t15 { font-size: 15px; line-height: 16.8px; letter-spacing: -0.02em; }
+.t16 { font-size: 16px; line-height: 17.92px; letter-spacing: -0.02em; }
+.t14 { font-size: 14px; line-height: 16.8px; letter-spacing: -0.02em; }
+.row { display: flex; }
+.mobile-only { display: none; }
+
+/* ---------- entrance (home) ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .in { animation: rise .55s var(--ease-in) backwards; animation-delay: var(--d, 0s); }
+}
+.bio .w { display: inline-block; opacity: 0; transform: translateY(6px); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.bio.open .w { opacity: 1; transform: none; }
+
+/* ================= HOME ================= */
+.home { min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 64px; padding: 16px 16px 48px; } /* extra bottom room so the browser's link preview bar doesn't cover the list */
+.home-bottom { display: flex; justify-content: space-between; align-items: stretch; gap: 48px; }
+.projects { display: flex; flex-direction: column; gap: 32px; }
+.project { display: flex; align-items: flex-start; gap: 12px; transition: opacity .3s var(--ease); }
+.project .ttl { font-size: 80px; line-height: 56px; letter-spacing: -0.02em; white-space: nowrap; }
+.project .tags { display: flex; gap: 12px; padding-top: 19px; white-space: nowrap; }
+.aside { width: 440px; flex: 0 0 440px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.bio { font-size: 28px; line-height: 28.56px; }
+.contact-row { display: flex; justify-content: space-between; align-items: flex-end; }
+.contact { display: flex; flex-direction: column; gap: 4px; }
+.contact .details { display: flex; gap: 16px; }
+.contact-row a, .contact a { transition: opacity .3s var(--ease); }
+
+@media (hover: hover) {
+  .projects:has(.project:hover) .project:not(:hover) { opacity: .15; }
+  .contact-row:has(a:hover) a:not(:hover) { opacity: .15; }
+}
+
+@media (width < 1000px) {
+  .home { justify-content: flex-start; }
+  .name, .bio { font-size: 23px; line-height: 23.46px; }
+  .home-bottom { flex-direction: column; gap: 64px; }
+  .projects { gap: 12px; }
+  .project { flex-direction: column; gap: 2px; }
+  .project .ttl { font-size: 44px; line-height: 41.8px; }
+  .project .tags { padding-top: 0; font-size: 14px; line-height: 16.8px; }
+  .aside { width: auto; flex: none; justify-content: flex-start; }
+  .contact-row { display: block; }
+  .contact-row > .cv { display: none; }
+  .contact .label { font-size: 14px; line-height: 15.68px; }
+  .contact .details { justify-content: space-between; font-size: 15px; line-height: 16.8px; }
+  .contact .details .cv { display: block; font-size: 14px; line-height: 15.68px; }
+  .mobile-only { display: block; }
+}
+
+/* ================= PROJECT PAGE ================= */
+.proj { padding-top: 16px; display: flex; flex-direction: column; gap: 100px; background: #fff; }
+/* fixed header: the slot keeps its place in the layout; the header itself floats over the page.
+   mix-blend-mode: difference + white = black on light backgrounds, white on dark ones. */
+.p-head-slot { height: 58px; }
+.p-header { position: fixed; top: 16px; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: flex-start; padding: 0 16px; color: #fff; mix-blend-mode: difference; pointer-events: none; }
+.p-header a { pointer-events: auto; }
+.p-header .name { color: #fff; transform-origin: 0 0; transform: scale(calc(1 - .45 * var(--p, 0))); will-change: transform; }
+.p-nav { width: 763px; display: flex; justify-content: space-between; }
+.p-intro { display: flex; gap: 44px; padding: 0 16px; }
+.p-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.p-title h1 { font-weight: 400; font-size: 80px; line-height: 56px; letter-spacing: -0.02em; }
+.p-title .tags { display: none; } /* tags stay on the home list only */
+.p-text { width: 763px; flex: 0 0 763px; display: flex; gap: 16px; }
+.p-text > div { flex: 1 1 0; display: flex; flex-direction: column; gap: 24px; }
+.p-text .meta { display: flex; gap: 16px; }
+.p-footer { display: flex; justify-content: space-between; padding: 140px 16px 32px; }
+.p-header a, .p-footer a { transition: opacity .3s var(--ease); }
+@media (hover: hover) {
+  .p-nav:has(a:hover) a:not(:hover), .p-footer:has(a:hover) a:not(:hover) { opacity: .15; }
+}
+
+/* media: sized in 1440-design units (u) so the whole page scales with the window */
+.content { container-type: inline-size; }
+.content { --u: calc(100cqw / 1440); }
+.blk { position: relative; overflow: hidden; width: 100%; }
+.blk img, .blk video { object-fit: cover; }
+.b01 { display: flex; height: calc(959 * var(--u)); }
+.b01 > * { width: 50%; height: 100%; }
+.b02 { height: calc(957 * var(--u)); }
+.b02 img { width: 100%; height: 100%; object-position: 19% 50%; }
+.b03 { display: flex; height: calc(900 * var(--u)); }
+.b03 img { width: 50%; height: 100%; }
+.b04 { height: calc(635 * var(--u)); }
+.b04 img { position: absolute; width: 119.6%; height: 118.8%; left: -9.8%; top: 0; object-fit: fill; }
+.b05 { height: calc(900 * var(--u)); }
+.b05 img, .b06 video { width: 100%; height: 100%; }
+.b06 { height: calc(1215 * var(--u)); }
+.b07 { height: calc(664 * var(--u)); background: #f2eae1; }
+.b07 video { position: absolute; left: calc(438 * var(--u)); top: calc(100 * var(--u)); width: calc(564 * var(--u)); height: calc(464 * var(--u)); }
+.dark { background: #161616; display: flex; flex-direction: column; align-items: center; gap: calc(188 * var(--u)); padding: calc(160 * var(--u)) 0; }
+.dark .wide { width: calc(1040 * var(--u)); }
+.dark .h579 { height: calc(579 * var(--u)); }
+.dark .h551 { height: calc(551 * var(--u)); }
+.dark .h554 { height: calc(554 * var(--u)); }
+.dark .vids { display: flex; flex-direction: column; gap: calc(20 * var(--u)); }
+.phones { display: flex; justify-content: center; }
+.phones img { width: calc(205 * var(--u)); height: calc(442 * var(--u)); border-radius: calc(12 * var(--u)); }
+.phones.p3 { gap: calc(17 * var(--u)); }
+.phones.p2 { gap: calc(44 * var(--u)); }
+.b345 { display: contents; }
+
+/* Healthee illustrations page */
+.hx-hero { background: #eeeeee; /* matches the recording's own grey so its edge disappears */ height: calc(1000 * var(--u)); display: flex; align-items: center; justify-content: center; }
+.hx-hero video { height: calc(880 * var(--u)); width: auto; }
+.hx-row { display: flex; justify-content: center; align-items: flex-start; gap: calc(40 * var(--u)); padding: calc(140 * var(--u)) 0; }
+.hx-row > * { width: calc(300 * var(--u)); height: auto; border-radius: calc(16 * var(--u)); background: #fff; }
+.hx-light { background: #edeae4; }
+.hx-dark { background: #161616; }
+.p-title h1.two { line-height: 71px; }
+/* 00: phone mockup video (4:5), cropped to a 1440x1000 band around the phone */
+.hx-mockup { background: #1a1410; }
+.hx-mockup video { display: block; width: 100%; height: calc(1000 * var(--u)); object-fit: cover; object-position: 50% 46%; }
+/* 01: screens on the subway photo (Figma: 1440x1800 image, top -653) */
+.hx-photo { background: #edeae4 url(healthee/subway-bg.jpg) 0 calc(-653 * var(--u)) / 100% auto no-repeat; height: calc(925 * var(--u)); box-sizing: border-box; }
+/* 02: illustration carousel video, 1440x709 */
+.hx-carousel { background: #edeae4; }
+.hx-carousel video { display: block; width: 100%; aspect-ratio: 1440 / 709; object-fit: cover; }
+/* 03: three cropped screens, bottom-aligned; each crop uses its own width (cqw) so it scales as one */
+.hx-sheets { background: #161616; display: flex; justify-content: center; align-items: flex-end; gap: calc(40 * var(--u)); padding: calc(70 * var(--u)); }
+.hx-sheets .crop { position: relative; flex: none; width: calc(407 * var(--u)); overflow: hidden; border-radius: calc(28.7 * var(--u)); container-type: inline-size; background: #fff; }
+.hx-sheets .crop > * { position: absolute; display: block; height: auto; }
+.c-oops { aspect-ratio: 407 / 832; }
+.c-oops img { width: 100cqw; left: 0; top: calc(-43 / 407 * 100cqw); }
+.c-heads { aspect-ratio: 407 / 510; }
+.c-heads video { width: calc(421.7 / 407 * 100cqw); left: calc(-7.5 / 407 * 100cqw); top: calc(-325 / 407 * 100cqw); }
+.c-private { aspect-ratio: 407 / 563; }
+.c-private video { width: calc(420.5 / 407 * 100cqw); left: calc(-6.9 / 407 * 100cqw); top: calc(-333 / 407 * 100cqw); }
+
+@media (width < 1000px) {
+  .proj { gap: 48px; }
+  .p-head-slot { height: 47px; }
+  .p-nav { display: none; }
+  .p-intro { flex-direction: column; gap: 0; }
+  .p-title { gap: 2px; }
+  .p-title h1 { font-size: 44px; line-height: 41.8px; }
+  .p-title .tags { gap: 12px; font-size: 14px; line-height: 16.8px; }
+  .p-text { width: auto; flex: none; flex-direction: column; gap: 16px; padding-top: 24px; font-size: 14px; line-height: 16.8px; }
+  .p-text > div { display: contents; }
+  .p-text .meta { order: 3; padding-top: 8px; }
+  .p-footer { padding-top: 96px; }
+
+  .content { --u: calc(100cqw / 390); }
+  .b01 { flex-direction: column-reverse; height: auto; }
+  .b01 > * { width: 100%; }
+  .b01 video { height: calc(519 * var(--u)); }
+  .b01 img { height: calc(487 * var(--u)); }
+  .b02 { height: calc(219 * var(--u)); }
+  .b02 img { object-position: 50% 50%; }
+  /* blocks 3–5 become one overlapping collage, as in the Figma mobile frame */
+  .b345 { display: block; position: relative; overflow: hidden; height: calc(785 * var(--u)); }
+  .b345 > .blk { position: absolute; overflow: visible; }
+  .b03 { left: 0; top: 0; height: calc(244 * var(--u)); }
+  .b04 { left: calc(-234 * var(--u)); top: calc(236 * var(--u)); width: calc(857 * var(--u)); height: calc(361 * var(--u)); }
+  .b04 img { position: static; width: 100%; height: 100%; }
+  .b05 { left: 0; top: calc(542 * var(--u)); height: calc(244 * var(--u)); }
+  .b06 { height: calc(469 * var(--u)); }
+  .b07 { height: calc(343 * var(--u)); }
+  .b07 video { left: calc(63 * var(--u)); top: calc(6 * var(--u)); width: calc(265 * var(--u)); height: calc(332 * var(--u)); object-fit: contain; }
+  .dark { gap: calc(50.88 * var(--u)); padding: calc(48 * var(--u)) 16px; }
+  .dark .wide { width: calc(281 * var(--u)); }
+  .dark .h579 { height: calc(157 * var(--u)); }
+  .dark .h551 { height: calc(149 * var(--u)); }
+  .dark .h554 { height: calc(150 * var(--u)); }
+  .dark .vids { gap: 16px; }
+  .phones img { width: calc(94 * var(--u)); height: calc(203 * var(--u)); border-radius: calc(3.25 * var(--u)); }
+  .phones.p3, .phones.p2 { gap: 16px; }
+  .hx-hero { height: calc(520 * var(--u)); }
+  .hx-hero video { height: calc(460 * var(--u)); }
+  .hx-row { gap: 10px; padding: 40px 16px; }
+  .hx-row > * { width: calc((100% - 20px) / 3); border-radius: 6px; }
+  .p-title h1.two { line-height: 41.8px; }
+  .hx-photo { height: auto; background-position: 50% 50%; background-size: cover; }
+  .hx-carousel video { aspect-ratio: auto; height: 300px; }
+  .hx-mockup video { height: auto; aspect-ratio: 4 / 5; }
+  .hx-sheets { gap: 10px; padding: 40px 16px; }
+  .hx-sheets .crop { width: calc((100% - 20px) / 3); border-radius: 8px; }
+}

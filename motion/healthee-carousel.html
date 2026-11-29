@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Healthee illustrations — carousel</title>
+<!-- Built from Figma "03 Bottom sheets" (node 7:66): 1440x709 stage, 400px cards, 24.25px radius and gap.
+     Plays live in a browser; ?render=1 freezes it so tools/record-carousel.mjs can step through frames. -->
+<style>
+  @font-face { font-family: 'Founders Grotesk'; src: local('Founders Grotesk Regular'), local('FoundersGrotesk-Regular'); }
+  html, body { margin: 0; background: #edeae4; }
+  .stage { position: relative; width: 1440px; height: 709px; overflow: hidden; background: #edeae4; }
+  .track { position: absolute; left: 0; top: 154.5px; display: flex; gap: 24.25px; will-change: transform; }
+  .card { flex: none; position: relative; width: 400px; height: 400px; border-radius: 24.25px; background: #fff; overflow: hidden; }
+  .card p { position: absolute; left: 19.4px; top: 19.4px; margin: 0; font: 400 19.4px/22px 'Founders Grotesk', 'Helvetica Neue', sans-serif; letter-spacing: -0.02em; color: #2e2e2e; white-space: pre; }
+  .card .art { position: absolute; left: 46px; top: 73px; width: 308px; height: 308px; object-fit: cover; display: block; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="track" id="track"></div></div>
+<script>
+// Cards in the order of the Figma design. still images get a gentle hover, except the Oops juice.
+var CARDS = [
+  ['(01) You\u2019re leaving', 'crocs-shoe.mp4'],
+  ['(02) Notifications', 'bell.png'],
+  ['(03) Thanks for letting us know', 'flowers.mp4'],
+  ['(04) Onboarding', 'ice-coffee.mp4'],
+  ['(05) Your answers are private', 'locks.mp4'],
+  ['(06) Oops', 'spilled-juice.png'],
+  ['(07) Onboarding', 'raspberry.mp4'],
+  ['(08) Medications', 'pill.mp4'],
+];
+var BASE = '../assets/healthee/carousel/';
+var PERIOD = 24;                       // seconds for the row to travel one full set: the loop length
+var STEP = 400 + 24.25;
+var SET = CARDS.length * STEP;         // 3394px
+var START = 1196;                      // Figma's framing: the row starts 1196px to the left
+var render = /render=1/.test(location.search);
+var track = document.getElementById('track');
+var videos = [], floats = [];
+
+// two copies of the set so the row never shows a gap
+for (var copy = 0; copy < 2; copy++) CARDS.forEach(function (c, i) {
+  var card = document.createElement('div'); card.className = 'card';
+  var p = document.createElement('p'); p.textContent = c[0]; card.appendChild(p);
+  var el;
+  if (/\.mp4$/.test(c[1])) {
+    el = document.createElement('video');
+    el.muted = true; el.playsInline = true; el.loop = true; el.preload = 'auto';
+    if (!render) el.autoplay = true;
+    videos.push(el);
+  } else {
+    el = document.createElement('img');
+    if (c[1] !== 'spilled-juice.png') floats.push({ el: el, phase: i * 0.9 });  // the Oops juice stays still
+  }
+  el.className = 'art'; el.src = BASE + c[1];
+  card.appendChild(el); track.appendChild(card);
+});
+
+// fit a whole number of each clip's loops into PERIOD so the video loops seamlessly
+function rateFor(v) { return Math.max(1, Math.round(PERIOD / v.duration)) * v.duration / PERIOD; }
+
+function pose(t) {
+  var x = -(((t / PERIOD) * SET + START) % SET);
+  track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+  floats.forEach(function (f) {
+    var a = 2 * Math.PI * (t / 4) + f.phase;            // 4s cycle (divides PERIOD)
+    f.el.style.transform = 'translateY(' + (-7 * Math.sin(a)).toFixed(2) + 'px) rotate(' + (2.5 * Math.sin(a + 0.7)).toFixed(2) + 'deg)';
+  });
+}
+
+// For recording: jump everything to time t and resolve once every video frame is ready.
+window.setTime = function (t) {
+  pose(t);
+  return Promise.all(videos.map(function (v) {
+    var target = (t * rateFor(v)) % v.duration;
+    if (Math.abs(v.currentTime - target) < 0.001) return null;
+    return new Promise(function (res) { v.addEventListener('seeked', res, { once: true }); v.currentTime = target; });
+  }));
+};
+window.ready = Promise.all(videos.map(function (v) {
+  return v.readyState >= 2 ? null : new Promise(function (r) { v.addEventListener('loadeddata', r, { once: true }); });
+})).then(function () { return document.fonts.ready; });
+
+if (!render) {
+  window.ready.then(function () {
+    videos.forEach(function (v) { v.playbackRate = rateFor(v); v.play(); });
+    var t0 = performance.now();
+    (function tick(now) { pose((now - t0) / 1000); requestAnimationFrame(tick); })(t0);
+  });
+}
+</script>
+</body>
+</html>

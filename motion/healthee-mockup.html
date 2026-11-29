@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Healthee welcome — phone mockup</title>
+<!-- The photo's green screen is keyed out and the welcome recording sits underneath it, warped onto the screen
+     with a perspective transform fitted to the green area's edges. ?render=1 freezes it for tools/record-mockup.mjs. -->
+<style>
+  html, body { margin: 0; background: #000; }
+  .stage { position: relative; width: 928px; height: 1152px; overflow: hidden; }
+  .screen { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; background: #fff; }
+  .screen video { position: absolute; display: block; }
+  canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="screen" id="screen"><video id="v" src="../assets/healthee/rec-01.mp4" muted playsinline loop preload="auto"></video></div>
+  <canvas id="photo"></canvas>
+</div>
+<script>
+var PHOTO = '../assets/healthee/mockup/photo-green.png';
+// the screen inside the recording (measured in tools): x 62..673, y 57..1381 of a 744x1434 frame
+var REC = { w: 744, h: 1434, x: 62, y: 57, sw: 612, sh: 1325 };
+var render = /render=1/.test(location.search);
+var v = document.getElementById('v'), screen = document.getElementById('screen'), cv = document.getElementById('photo');
+
+function loadImg(src) { return new Promise(function (r) { var i = new Image(); i.onload = function () { r(i); }; i.src = src; }); }
+
+// least-squares line u = a*t + b
+function fit(pts) {
+  var n = pts.length, st = 0, su = 0, stt = 0, stu = 0;
+  pts.forEach(function (p) { st += p[0]; su += p[1]; stt += p[0] * p[0]; stu += p[0] * p[1]; });
+  var a = (n * stu - st * su) / (n * stt - st * st); return { a: a, b: (su - a * st) / n };
+}
+
+// perspective transform that maps the w x h rectangle onto quad [tl, tr, br, bl]
+function homography(w, h, q) {
+  var src = [[0, 0], [w, 0], [w, h], [0, h]], A = [], B = [];
+  for (var i = 0; i < 4; i++) {
+    var x = src[i][0], y = src[i][1], X = q[i][0], Y = q[i][1];
+    A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); B.push(X);
+    A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); B.push(Y);
+  }
+  for (var c = 0; c < 8; c++) {            // gaussian elimination
+    var m = c; for (var r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+    var t = A[c]; A[c] = A[m]; A[m] = t; t = B[c]; B[c] = B[m]; B[m] = t;
+    for (r = 0; r < 8; r++) if (r !== c) { var f = A[r][c] / A[c][c]; for (var k = c; k < 8; k++) A[r][k] -= f * A[c][k]; B[r] -= f * B[c]; }
+  }
+  var s = B.map(function (b, i) { return b / A[i][i]; });
+  return 'matrix3d(' + [s[0], s[3], 0, s[6], s[1], s[4], 0, s[7], 0, 0, 1, 0, s[2], s[5], 0, 1].join(',') + ')';
+}
+
+window.ready = Promise.all([loadImg(PHOTO), new Promise(function (r) { v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true }); })]).then(function (res) {
+  var img = res[0], W = img.width, H = img.height, S = 928 / W;   // stage is the photo at half size
+  cv.width = W; cv.height = H;
+  var g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+  var id = g.getImageData(0, 0, W, H), d = id.data, mask = new Uint8Array(W * H);
+  for (var i = 0, p = 0; i < d.length; i += 4, p++) {
+    var R = d[i], G = d[i + 1], Bl = d[i + 2], k = G - Math.max(R, Bl);
+    if (k > 30 && G > 90) {
+      var a = Math.max(0, Math.min(1, 1 - (k - 30) / 70));          // soft key at the edges
+      d[i + 1] = Math.min(G, Math.max(R, Bl) + 10);                    // despill
+      d[i + 3] = Math.round(a * 255);
+      if (k > 80) mask[p] = 1;
+    }
+  }
+  g.putImageData(id, 0, 0);
+  // edges of the green area, fitted as straight lines on their middle part (skips the rounded corners)
+  var minX = W, maxX = 0, minY = H, maxY = 0;
+  for (p = 0; p < mask.length; p++) if (mask[p]) { var x = p % W, y = (p / W) | 0; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+  var L = [], Rr = [], T = [], Bt = [];
+  for (y = Math.round(minY + (maxY - minY) * 0.2); y < minY + (maxY - minY) * 0.8; y += 4) {
+    var l = -1, r = -1; for (x = minX - 20; x <= maxX + 20; x++) if (mask[y * W + x]) { if (l < 0) l = x; r = x; }
+    if (l >= 0) { L.push([y, l]); Rr.push([y, r + 1]); }
+  }
+  for (x = Math.round(minX + (maxX - minX) * 0.2); x < minX + (maxX - minX) * 0.8; x += 4) {
+    var t = -1, b = -1; for (y = minY - 20; y <= maxY + 20; y++) if (mask[y * W + x]) { if (t < 0) t = y; b = y; }
+    if (t >= 0) { T.push([x, t]); Bt.push([x, b + 1]); }
+  }
+  var fl = fit(L), fr = fit(Rr), ft = fit(T), fb = fit(Bt);
+  function meet(v, h) { // x = v.a*y + v.b  and  y = h.a*x + h.b
+    var y = (h.a * v.b + h.b) / (1 - h.a * v.a); return [v.a * y + v.b, y];
+  }
+  var quad = [meet(fl, ft), meet(fr, ft), meet(fr, fb), meet(fl, fb)].map(function (c) { return [c[0] * S, c[1] * S]; });
+  // the recording's screen, scaled so it is the same size as the box we warp
+  var sw = REC.sw, sh = REC.sh;
+  screen.style.width = sw + 'px'; screen.style.height = sh + 'px';
+  v.style.width = REC.w + 'px'; v.style.height = REC.h + 'px'; v.style.left = -REC.x + 'px'; v.style.top = -REC.y + 'px';
+  screen.style.transform = homography(sw, sh, quad);
+  window.quad = quad;
+  if (!render) v.play();
+});
+
+window.setTime = function (t) {
+  var target = t % v.duration;
+  if (Math.abs(v.currentTime - target) < 0.001) return Promise.resolve();
+  return new Promise(function (res) { v.addEventListener('seeked', res, { once: true }); v.currentTime = target; });
+};
+</script>
+</body>
+</html>
