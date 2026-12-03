@@ -19,15 +19,17 @@
   var OFFSET = 20;
   var FRAME_MS = 550;
   var timer = null;
+  var W = 300, H = 200;
 
   // Preload every image and remember its proportions, so the box always has its final
   // size before it is placed (no jump when the image arrives).
-  var RATIO = {};
+  var PICS = {}, RATIO = {};
   Object.keys(IMAGES).forEach(function (k) {
     [].concat(IMAGES[k]).forEach(function (s) {
       var im = new Image();
       im.onload = function () { RATIO[s] = im.naturalHeight / im.naturalWidth; if (im.decode) im.decode().catch(function () {}); };
       im.src = s;
+      PICS[s] = im;
     });
   });
 
@@ -37,25 +39,29 @@
     'border-radius:6px;overflow:hidden;opacity:0;background:#fff;' +
     'box-shadow:0 10px 15px -3px rgb(0 0 0/.1),0 4px 6px -4px rgb(0 0 0/.1);' +
     'transition:opacity .15s cubic-bezier(.4,0,.2,1);';
+  // the picture is painted on a canvas: switching frames redraws in place, so the
+  // browser never shows an empty or half-loaded frame and nothing can shift
+  var canvas = document.createElement('canvas');
+  canvas.style.cssText = 'display:block;width:100%;height:100%;';
+  box.appendChild(canvas);
   document.body.appendChild(box);
+  var ctx = canvas.getContext('2d');
+  var current = null;
 
-  // one <img> per image, stacked; showing a project (or a flipbook frame) only switches
-  // which one is visible, so nothing reloads or resizes mid-hover
-  var LAYERS = {};
-  Object.keys(IMAGES).forEach(function (k) {
-    LAYERS[k] = [].concat(IMAGES[k]).map(function (s) {
-      var im = document.createElement('img');
-      im.alt = ''; im.src = s; im.decoding = 'sync';
-      im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden;';
-      box.appendChild(im);
-      return im;
-    });
-  });
-  var shown = null;
-  function show(im) { if (shown) shown.style.visibility = 'hidden'; im.style.visibility = 'visible'; shown = im; }
+  function draw(src) {
+    current = src;
+    var im = PICS[src], dpr = window.devicePixelRatio || 1;
+    var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+    if (!im.complete || !im.naturalWidth) { im.addEventListener('load', function () { if (current === src) draw(src); }, { once: true }); return; }
+    var s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);   // cover
+    var w = im.naturalWidth * s, h = im.naturalHeight * s;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
 
   var EDGE = 16; // keep at least this far from the window edges
-  var W = 300, H = 200;
   // Above-right of the cursor; drops below the cursor only if there's no room above,
   // and flips to the left when it would run off the right edge.
   function move(e) {
@@ -73,7 +79,7 @@
   document.querySelectorAll('a[href^="project-"]').forEach(function (a) {
     var key = a.getAttribute('href');
     if (!IMAGES[key]) return;
-    var frames = [].concat(IMAGES[key]), layers = LAYERS[key];
+    var frames = [].concat(IMAGES[key]);
     a.addEventListener('mouseenter', function (e) {
       clearInterval(timer);
       var i = 0;
@@ -83,11 +89,11 @@
       box.style.width = W + 'px';
       box.style.height = H + 'px';
       box.style.borderRadius = frames.length > 1 ? '16px' : '6px';
-      show(layers[0]);
+      draw(frames[0]);
       move(e);
       box.style.opacity = '1';
       if (frames.length > 1) {
-        timer = setInterval(function () { i = (i + 1) % frames.length; show(layers[i]); }, FRAME_MS);
+        timer = setInterval(function () { i = (i + 1) % frames.length; draw(frames[i]); }, FRAME_MS);
       }
     });
     a.addEventListener('mousemove', move);
