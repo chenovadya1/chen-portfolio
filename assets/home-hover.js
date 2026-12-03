@@ -20,54 +20,74 @@
   var FRAME_MS = 550;
   var timer = null;
 
-  // preload
-  Object.keys(IMAGES).forEach(function (k) { [].concat(IMAGES[k]).forEach(function (s) { new Image().src = s; }); });
+  // Preload every image and remember its proportions, so the box always has its final
+  // size before it is placed (no jump when the image arrives).
+  var RATIO = {};
+  Object.keys(IMAGES).forEach(function (k) {
+    [].concat(IMAGES[k]).forEach(function (s) {
+      var im = new Image();
+      im.onload = function () { RATIO[s] = im.naturalHeight / im.naturalWidth; if (im.decode) im.decode().catch(function () {}); };
+      im.src = s;
+    });
+  });
 
   var box = document.createElement('div');
   box.style.cssText =
     'position:fixed;left:0;top:0;width:300px;pointer-events:none;z-index:50;' +
-    'border-radius:6px;overflow:hidden;opacity:0;' +
+    'border-radius:6px;overflow:hidden;opacity:0;background:#fff;' +
     'box-shadow:0 10px 15px -3px rgb(0 0 0/.1),0 4px 6px -4px rgb(0 0 0/.1);' +
     'transition:opacity .15s cubic-bezier(.4,0,.2,1);';
-  var img = document.createElement('img');
-  img.alt = '';
-  img.style.cssText = 'display:block;width:100%;height:auto;';
-  box.appendChild(img);
   document.body.appendChild(box);
 
+  // one <img> per image, stacked; showing a project (or a flipbook frame) only switches
+  // which one is visible, so nothing reloads or resizes mid-hover
+  var LAYERS = {};
+  Object.keys(IMAGES).forEach(function (k) {
+    LAYERS[k] = [].concat(IMAGES[k]).map(function (s) {
+      var im = document.createElement('img');
+      im.alt = ''; im.src = s; im.decoding = 'sync';
+      im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden;';
+      box.appendChild(im);
+      return im;
+    });
+  });
+  var shown = null;
+  function show(im) { if (shown) shown.style.visibility = 'hidden'; im.style.visibility = 'visible'; shown = im; }
+
   var EDGE = 16; // keep at least this far from the window edges
+  var W = 300, H = 200;
   // Above-right of the cursor; drops below the cursor only if there's no room above,
   // and flips to the left when it would run off the right edge.
   function move(e) {
-    var w = box.offsetWidth, h = box.offsetHeight;
     var vw = window.innerWidth, vh = window.innerHeight;
     var x = e.clientX + OFFSET;
-    var y = e.clientY - OFFSET - h;
+    var y = e.clientY - OFFSET - H;
     if (y < EDGE) y = e.clientY + OFFSET;
-    if (x + w > vw - EDGE) x = e.clientX - OFFSET - w;
-    x = Math.max(EDGE, Math.min(x, vw - EDGE - w));
-    y = Math.max(EDGE, Math.min(y, vh - EDGE - h));
+    if (x + W > vw - EDGE) x = e.clientX - OFFSET - W;
+    x = Math.max(EDGE, Math.min(x, vw - EDGE - W));
+    y = Math.max(EDGE, Math.min(y, vh - EDGE - H));
     box.style.left = x + 'px';
     box.style.top = y + 'px';
   }
 
   document.querySelectorAll('a[href^="project-"]').forEach(function (a) {
-    var src = IMAGES[a.getAttribute('href')];
-    if (!src) return;
-    var frames = [].concat(src);
+    var key = a.getAttribute('href');
+    if (!IMAGES[key]) return;
+    var frames = [].concat(IMAGES[key]), layers = LAYERS[key];
     a.addEventListener('mouseenter', function (e) {
       clearInterval(timer);
       var i = 0;
-      img.src = frames[0];
-      // the flipbook gets a smaller, rounder frame
-      box.style.width = frames.length > 1 ? '240px' : '300px';
+      // the flipbook gets a smaller, rounder, square frame
+      if (frames.length > 1) { W = 240; H = 240; }
+      else { W = 300; H = Math.round(300 * (RATIO[frames[0]] || 0.6)); }
+      box.style.width = W + 'px';
+      box.style.height = H + 'px';
       box.style.borderRadius = frames.length > 1 ? '16px' : '6px';
+      show(layers[0]);
       move(e);
       box.style.opacity = '1';
-      // size is known once the (preloaded) image is decoded: re-place it then
-      if (!img.complete) img.onload = function () { move(e); };
       if (frames.length > 1) {
-        timer = setInterval(function () { i = (i + 1) % frames.length; img.src = frames[i]; }, FRAME_MS);
+        timer = setInterval(function () { i = (i + 1) % frames.length; show(layers[i]); }, FRAME_MS);
       }
     });
     a.addEventListener('mousemove', move);

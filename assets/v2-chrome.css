@@ -60,3 +60,4 @@
 }
 .v2 .p-text > .meta-m { display: none; }
 @media (width < 1000px) { .v2 .p-text > .meta-m { display: flex; flex: none; flex-direction: row; gap: 16px; padding-top: 8px; } }
+@media (width < 1000px) { .v2 .p-text > div:empty { display: none; } }
