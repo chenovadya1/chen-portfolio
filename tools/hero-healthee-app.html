@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Healthee App hero</title>
+<!-- Source for assets/healthee-app/hero.mp4: Zoe arrives, the greeting rises word by word, the Ask input
+     slides up, then medical prompt chips pop in like bubbles. Plays once and holds on the final composition.
+     Fonts load from the local bolt-ds checkout only while rendering; they are not shipped with the site.
+     ?render=1 freezes time so tools/render-hero.mjs can step through frames. -->
+<style>
+  @font-face { font-family: 'Tiempos'; src: url('file:///Users/chen.ovadya/Healthee%20Projects/bolt-ds/assets/fonts/TiemposHeadline-Regular.otf'); }
+  @font-face { font-family: 'Tiempos'; font-style: italic; src: url('file:///Users/chen.ovadya/Healthee%20Projects/bolt-ds/assets/fonts/TiemposHeadline-RegularItalic.otf'); }
+  @font-face { font-family: 'Founders'; src: url('file:///Users/chen.ovadya/Healthee%20Projects/bolt-ds/assets/fonts/FoundersGrotesk-Regular.otf'); }
+  html, body { margin: 0; background: #f9f4f1; }
+  .stage { position: relative; width: 1440px; height: 440px; overflow: hidden; background: #f9f4f1; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(60px); }
+  .g1 { left: 270px; top: 270px; width: 900px; height: 400px; background: radial-gradient(closest-side, #a9cdef 0%, #bcd8f2 45%, rgba(200,224,245,0) 100%); }
+  .g2 { left: 60px; top: 300px; width: 560px; height: 340px; background: radial-gradient(closest-side, rgba(150,196,238,.8), rgba(150,196,238,0)); }
+  .g3 { left: 820px; top: 300px; width: 560px; height: 340px; background: radial-gradient(closest-side, rgba(214,229,246,.95), rgba(214,229,246,0)); }
+  .g4 { left: 1040px; top: -300px; width: 620px; height: 480px; background: radial-gradient(closest-side, rgba(255,140,90,.20), rgba(255,140,90,0)); }
+  .flower { position: absolute; left: 698px; top: 40px; width: 44px; height: 44px; background: url(../assets/hover/zoe-flower.svg) center/contain no-repeat; }
+  h1 { position: absolute; left: 0; right: 0; top: 100px; margin: 0; text-align: center; font: 400 40px/1.1 'Tiempos', Georgia, serif; letter-spacing: -0.015em; color: #111; }
+  h1 i { font-style: italic; }
+  h1 .w { display: inline-block; will-change: transform, opacity, filter; }
+  .input { position: absolute; left: 530px; width: 380px; top: 224px; height: 58px; border-radius: 29px; box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(236,245,253,.52)); backdrop-filter: blur(18px) saturate(1.2);
+    border: 1.5px solid rgba(255,255,255,.9); box-shadow: 0 14px 40px rgba(70,110,160,.16), inset 0 1px 0 rgba(255,255,255,.9);
+    display: flex; align-items: center; padding: 0 9px 0 24px; }
+  .input span { flex: 1; font: 400 16.5px/1 'Founders', sans-serif; color: #5d6269; white-space: nowrap; }
+  .input b { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #111; display: grid; place-items: center; }
+  /* prompt chips, as under the app's composer: two centred rows */
+  .chips { position: absolute; left: 0; right: 0; top: 302px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .chips .row { display: flex; gap: 8px; }
+  .chip { height: 36px; padding: 0 16px 0 12px; border-radius: 18px; display: flex; align-items: center; gap: 7px; box-sizing: border-box;
+    background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.95); box-shadow: 0 6px 18px rgba(70,110,160,.12);
+    font: 400 14.5px/1 'Founders', sans-serif; color: #2b2d31; white-space: nowrap; will-change: transform, opacity; transform-origin: 50% 60%; }
+  .chip i { font-style: normal; font-size: 15px; line-height: 1; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="glow g1" id="g1"></div><div class="glow g2" id="g2"></div><div class="glow g3" id="g3"></div><div class="glow g4"></div>
+  <div class="flower" id="flower"></div>
+  <h1 id="h"><span class="w">Hi</span> <span class="w"><i>John</i>,</span> <span class="w">How</span> <span class="w">can</span> <span class="w">I</span><br><span class="w">help</span> <span class="w">you?</span></h1>
+  <div class="input" id="input"><span>Ask about benefits and providers…</span><b><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></b></div>
+  <div class="chips">
+    <div class="row"><span class="chip"><i>🩺</i>Find care near me</span><span class="chip"><i>👩‍⚕️</i>Book a free 24/7 telehealth visit</span></div>
+    <div class="row"><span class="chip"><i>💊</i>How much are my prescriptions?</span><span class="chip"><i>💉</i>Is my flu shot free?</span></div>
+  </div>
+</div>
+<script>
+var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
+var easeOut = function (p) { return 1 - Math.pow(1 - p, 3); };
+var easeInOut = function (p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+// soft spring that settles with almost no overshoot
+var spring = function (p) { return p >= 1 ? 1 : 1 - Math.exp(-6 * p) * Math.cos(p * 5.2); };
+var words = [].slice.call(document.querySelectorAll('#h .w'));
+var g1 = document.getElementById('g1'), g2 = document.getElementById('g2'), g3 = document.getElementById('g3');
+var flower = document.getElementById('flower'), input = document.getElementById('input');
+var chips = [].slice.call(document.querySelectorAll('.chip'));
+// a bubbly pop: grows past full size, then settles
+var pop = function (p) { return p >= 1 ? 1 : 1 - Math.exp(-5 * p) * Math.cos(p * 9.5); };
+
+window.setTime = function (t) {
+  var a = 2 * Math.PI * t / 6;
+  g1.style.transform = 'translateY(' + (-16 * Math.sin(a)).toFixed(2) + 'px) scale(' + (1 + 0.05 * Math.sin(a)).toFixed(4) + ')';
+  g2.style.transform = 'translate(' + (50 * Math.sin(a + 1)).toFixed(2) + 'px,' + (-12 * Math.cos(a)).toFixed(2) + 'px)';
+  g3.style.transform = 'translate(' + (-44 * Math.sin(a + 2)).toFixed(2) + 'px,' + (10 * Math.sin(a)).toFixed(2) + 'px)';
+  // Zoe: scales in and turns one full spin
+  var pf = clamp((t - 0.2) / 1.4);
+  flower.style.opacity = clamp((t - 0.2) / 0.4);
+  flower.style.transform = 'scale(' + (0.4 + 0.6 * spring(pf)).toFixed(4) + ') rotate(' + (360 * easeInOut(pf) - 360).toFixed(2) + 'deg)';
+  // greeting, word by word
+  words.forEach(function (w, i) {
+    var p = easeOut(clamp((t - 0.9 - i * 0.11) / 0.7));
+    w.style.opacity = p.toFixed(3);
+    w.style.transform = 'translateY(' + ((1 - p) * 28).toFixed(2) + 'px)';
+    w.style.filter = 'blur(' + ((1 - p) * 8).toFixed(2) + 'px)';
+  });
+  // the Ask input rises
+  var pi = easeOut(clamp((t - 1.9) / 0.8));
+  input.style.opacity = pi.toFixed(3);
+  input.style.transform = 'translateY(' + ((1 - pi) * 60).toFixed(2) + 'px)';
+  // prompt chips pop in one by one
+  chips.forEach(function (c, i) {
+    var p = clamp((t - 2.55 - i * 0.14) / 0.75), s = pop(p);
+    c.style.opacity = clamp(p * 4).toFixed(3);
+    c.style.transform = 'translateY(' + ((1 - s) * 16).toFixed(2) + 'px) scale(' + (0.35 + 0.65 * s).toFixed(4) + ')';
+  });
+  return Promise.resolve();
+};
+window.ready = document.fonts.ready;
+if (!/render=1/.test(location.search)) {
+  window.ready.then(function () { var t0 = performance.now(); (function tick(now) { window.setTime((now - t0) / 1000); requestAnimationFrame(tick); })(t0); });
+} else window.setTime(0);
+</script>
+</body>
+</html>

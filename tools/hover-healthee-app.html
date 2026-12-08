@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Healthee App hover</title>
+<!-- Source for assets/hover/healthee-app.mp4: the Ask greeting with a breathing blue glow.
+     The Zoe flower is NOT in the video: home-hover.js lays it on top and spins it once on hover.
+     Fonts load from the local bolt-ds checkout only while rendering; they are not shipped with the site.
+     ?render=1 freezes time so tools/render-hover.mjs can step through frames. -->
+<style>
+  @font-face { font-family: 'Tiempos'; src: url('file:///Users/chen.ovadya/Healthee%20Projects/bolt-ds/assets/fonts/TiemposHeadline-Regular.otf'); }
+  @font-face { font-family: 'Founders'; src: url('file:///Users/chen.ovadya/Healthee%20Projects/bolt-ds/assets/fonts/FoundersGrotesk-Regular.otf'); }
+  @font-face { font-family: 'Tiempos'; font-style: italic; src: url('file:///Users/chen.ovadya/Healthee%20Projects/bolt-ds/assets/fonts/TiemposHeadline-RegularItalic.otf'); }
+  html, body { margin: 0; background: #f9f4f1; }
+  .stage { position: relative; width: 600px; height: 600px; overflow: hidden; background: #f9f4f1; }
+  .glow { position: absolute; border-radius: 50%; filter: blur(40px); will-change: transform; }
+  .g1 { left: -90px; top: 330px; width: 780px; height: 480px; background: radial-gradient(closest-side, #a9cdef 0%, #bcd8f2 45%, rgba(200,224,245,0) 100%); }
+  .g2 { left: -160px; top: 380px; width: 520px; height: 380px; background: radial-gradient(closest-side, rgba(150,196,238,.85), rgba(150,196,238,0)); }
+  .g3 { left: 300px; top: 400px; width: 480px; height: 360px; background: radial-gradient(closest-side, rgba(214,229,246,.95), rgba(214,229,246,0)); }
+  h1 { position: absolute; left: 0; right: 0; top: 214px; margin: 0; text-align: center; font: 400 56px/1.1 'Tiempos', Georgia, serif; letter-spacing: -0.01em; color: #111; }
+  h1 i { font-style: italic; }
+  .logo-guide { position: absolute; left: 258px; top: 118px; width: 84px; height: 84px; }
+  /* the Ask input: frosted glass pill with the send button */
+  .input { position: absolute; left: 40px; right: 40px; bottom: 44px; height: 96px; border-radius: 48px; box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(236,245,253,.5)); backdrop-filter: blur(18px) saturate(1.2);
+    border: 1.5px solid rgba(255,255,255,.85); box-shadow: 0 10px 30px rgba(70,110,160,.16), inset 0 1px 0 rgba(255,255,255,.9);
+    display: flex; align-items: center; padding: 0 16px 0 36px; }
+  .input span { flex: 1; font: 400 27px/1 'Founders', 'Helvetica Neue', sans-serif; color: #5d6269; letter-spacing: -0.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .input b { flex: none; width: 64px; height: 64px; border-radius: 50%; background: #111; display: grid; place-items: center; }
+  .guide .logo-guide { background: url(../assets/hover/zoe-flower.svg) center/contain no-repeat; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="glow g1" id="g1"></div>
+  <div class="glow g2" id="g2"></div>
+  <div class="glow g3" id="g3"></div>
+  <h1>Hi <i>John</i>, How can I<br>help you?</h1>
+  <div class="input"><span>Ask about benefits and providers…</span><b><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></b></div>
+  <div class="logo-guide"></div>
+</div>
+<script>
+// one breath = PERIOD seconds; every motion is a whole number of cycles, so the loop is seamless
+var PERIOD = 6;
+var g1 = document.getElementById('g1'), g2 = document.getElementById('g2'), g3 = document.getElementById('g3');
+if (/guide=1/.test(location.search)) document.body.classList.add('guide');
+window.setTime = function (t) {
+  var a = 2 * Math.PI * t / PERIOD;
+  g1.style.transform = 'translate(0,' + (-14 * Math.sin(a)).toFixed(2) + 'px) scale(' + (1 + 0.06 * Math.sin(a)).toFixed(4) + ')';
+  g2.style.transform = 'translate(' + (40 * Math.sin(a + 1)).toFixed(2) + 'px,' + (-10 * Math.cos(a)).toFixed(2) + 'px)';
+  g3.style.transform = 'translate(' + (-36 * Math.sin(a + 2)).toFixed(2) + 'px,' + (8 * Math.sin(a)).toFixed(2) + 'px)';
+  return Promise.resolve();
+};
+window.ready = document.fonts.ready;
+if (!/render=1/.test(location.search)) {
+  var t0 = performance.now();
+  (function tick(now) { window.setTime((now - t0) / 1000); requestAnimationFrame(tick); })(t0);
+} else window.setTime(0);
+</script>
+</body>
+</html>

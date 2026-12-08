@@ -16,6 +16,12 @@
     'project-ffff-exebition.html': 'assets/hover/934a3423c9afb53dea5d62abcc9719618e99bad3.png',
     'project-border-index.html': 'assets/hover/0f9971c3c046388b6d2ddab826d7c6ecc77dfdfa.png',
   };
+  // Live previews: a looping video plus the Zoe flower laid on top, which spins once on each hover.
+  var LIVE = {
+    'project-healthee-app.html': { video: 'assets/hover/healthee-app.mp4', logo: 'assets/hover/zoe-flower.svg', logoX: 50, logoY: 24, logoSize: 14 },
+  };
+  // The illustration flipbook sits on the app's warm cream ground and is drawn a little larger.
+  var CREAM = '#f9f4f1', FLIP_ZOOM = 1.4;
   var OFFSET = 20;
   var FRAME_MS = 550;
   var timer = null;
@@ -46,6 +52,24 @@
   box.appendChild(canvas);
   document.body.appendChild(box);
   var ctx = canvas.getContext('2d');
+
+  // live layer (video + spinning logo), shown instead of the canvas for LIVE projects
+  var live = document.createElement('div');
+  live.style.cssText = 'position:absolute;inset:0;display:none;background:' + CREAM + ';';
+  var vid = document.createElement('video');
+  vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto';
+  vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;';
+  var logo = document.createElement('img');
+  logo.alt = '';
+  logo.style.cssText = 'position:absolute;transform:translate(-50%,-50%);';
+  live.appendChild(vid); live.appendChild(logo);
+  box.appendChild(live);
+  var spinCss = document.createElement('style');
+  spinCss.textContent = '@keyframes zoe-spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}' +
+    '.zoe-spin{animation:zoe-spin 1.3s cubic-bezier(.6,0,.25,1) .12s 1 both}';
+  document.head.appendChild(spinCss);
+  Object.keys(LIVE).forEach(function (k) { var v = document.createElement('link'); v.rel = 'preload'; v.as = 'video'; v.href = LIVE[k].video; document.head.appendChild(v); new Image().src = LIVE[k].logo; });
+  var flip = false;
   var current = null;
 
   function draw(src) {
@@ -53,12 +77,16 @@
     var im = PICS[src], dpr = window.devicePixelRatio || 1;
     var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = flip ? CREAM : '#fff'; ctx.fillRect(0, 0, cw, ch);
     if (!im.complete || !im.naturalWidth) { im.addEventListener('load', function () { if (current === src) draw(src); }, { once: true }); return; }
-    var s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);   // cover
+    var s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight) * (flip ? FLIP_ZOOM : 1);   // cover (+ zoom)
     var w = im.naturalWidth * s, h = im.naturalHeight * s;
     ctx.imageSmoothingQuality = 'high';
+    // multiply turns the renders' white ground into the cream one and leaves the objects as they are
+    if (flip) ctx.globalCompositeOperation = 'multiply';
     ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   var EDGE = 16; // keep at least this far from the window edges
@@ -76,13 +104,34 @@
     box.style.top = y + 'px';
   }
 
-  document.querySelectorAll('a[href^="project-"]').forEach(function (a) {
-    var key = a.getAttribute('href');
+  document.querySelectorAll('.projects a[href^="project-"], .p-next a[href^="project-"]').forEach(function (a) {    var key = a.getAttribute('href');
+    if (LIVE[key]) {
+      var L = LIVE[key];
+      a.addEventListener('mouseenter', function (e) {
+        clearInterval(timer);
+        W = 300; H = 300;
+        box.style.width = W + 'px'; box.style.height = H + 'px'; box.style.borderRadius = '16px';
+        canvas.style.display = 'none'; live.style.display = 'block';
+        if (vid.getAttribute('src') !== L.video) vid.src = L.video;
+        try { vid.currentTime = 0; } catch (err) {}
+        var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
+        logo.src = L.logo;
+        logo.style.left = L.logoX + '%'; logo.style.top = L.logoY + '%'; logo.style.width = L.logoSize + '%';
+        logo.classList.remove('zoe-spin'); void logo.offsetWidth; logo.classList.add('zoe-spin');
+        move(e);
+        box.style.opacity = '1';
+      });
+      a.addEventListener('mousemove', move);
+      a.addEventListener('mouseleave', function () { box.style.opacity = '0'; vid.pause(); });
+      return;
+    }
     if (!IMAGES[key]) return;
     var frames = [].concat(IMAGES[key]);
     a.addEventListener('mouseenter', function (e) {
       clearInterval(timer);
       var i = 0;
+      canvas.style.display = 'block'; live.style.display = 'none'; vid.pause();
+      flip = frames.length > 1;
       // the flipbook gets a smaller, rounder, square frame
       if (frames.length > 1) { W = 240; H = 240; }
       else { W = 300; H = Math.round(300 * (RATIO[frames[0]] || 0.6)); }

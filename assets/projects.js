@@ -22,7 +22,7 @@ window.PROJECTS = [
   { file: 'project-healthee-app.html',       name: 'Healthee App',    live: true },
   { file: 'project-healthee.html',           name: 'Healthee Illustrations', live: true },
   { file: 'project-bituach-yashir-app.html', name: 'Bituach Yashir',  live: false },
-  { file: 'project-ffff-exebition.html',     name: 'FFFF Exebition',  live: true },
+  { file: 'project-ffff-exebition.html',     name: 'FFFF Exhibition',  live: true },
   { file: 'project-border-index.html',       name: 'Border Index',    live: true },
 ];
 

@@ -13,8 +13,8 @@
 .v2 { --ink: #2e2e2e; --ease: cubic-bezier(.4, 0, .2, 1); color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 .v2 * { box-sizing: border-box; margin: 0; padding: 0; }
 .v2 a { color: inherit; text-decoration: none; transition: opacity .3s var(--ease); }
-.v2 .t14 { font-size: 14px; line-height: 16.8px; letter-spacing: -0.02em; }
-.v2 .t15 { font-size: 15px; line-height: 16.8px; letter-spacing: -0.02em; }
+.v2 .t14 { font-size: 16px; line-height: 17.92px; letter-spacing: -0.02em; }
+.v2 .t15 { font-size: 16px; line-height: 17.92px; letter-spacing: -0.02em; }
 .v2 .t16 { font-size: 16px; line-height: 17.92px; letter-spacing: -0.02em; }
 
 .v2-top { padding: 16px 0 100px; display: flex; flex-direction: column; gap: 100px; }
@@ -43,6 +43,7 @@
 }
 
 @media (width < 1000px) {
+  .v2 .t14, .v2 .t15, .v2 .t16 { font-size: 14px; line-height: 16.8px; }
   .v2-top { gap: 48px; padding-bottom: 48px; }
   .v2 .name { font-size: 23px; line-height: 23.46px; }
   .v2 .p-head-slot { height: 47px; }

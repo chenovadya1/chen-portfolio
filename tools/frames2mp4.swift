@@ -10,6 +10,7 @@ let first = cg(files[0]); let w = first.width, h = first.height
 try? FileManager.default.removeItem(at: out)
 let wr = try AVAssetWriter(outputURL: out, fileType: .mp4)
 let inp = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: w, AVVideoHeightKey: h,
+  AVVideoColorPropertiesKey: [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2, AVVideoTransferFunctionKey: "IEC_sRGB", AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2],
   AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: bitrate, AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel]])
 let ad = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: inp, sourcePixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32ARGB, kCVPixelBufferWidthKey as String: w, kCVPixelBufferHeightKey as String: h])
 wr.add(inp); wr.startWriting(); wr.startSession(atSourceTime: .zero)

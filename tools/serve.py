@@ -54,6 +54,34 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == '/__status':
             return self.reply(200, {'projects': projects(), 'unpublished': unpublished()})
+        rng = self.headers.get('Range')
+        m = re.match(r'bytes=(\d*)-(\d*)$', rng or '')
+        if m:
+            # byte ranges: Safari needs them to play video, and every browser needs them to seek
+            path = self.translate_path(self.path)
+            if os.path.isfile(path):
+                size = os.path.getsize(path)
+                a, b = m.group(1), m.group(2)
+                start = int(a) if a else max(0, size - int(b or 0))
+                end = min(int(b), size - 1) if (a and b) else size - 1
+                if start >= size:
+                    self.send_response(416); self.send_header('Content-Range', 'bytes */%d' % size); self.end_headers(); return
+                self.send_response(206)
+                self.send_header('Content-Type', self.guess_type(path))
+                self.send_header('Accept-Ranges', 'bytes')
+                self.send_header('Content-Range', 'bytes %d-%d/%d' % (start, end, size))
+                self.send_header('Content-Length', str(end - start + 1))
+                self.end_headers()
+                with open(path, 'rb') as f:
+                    f.seek(start)
+                    left = end - start + 1
+                    while left > 0:
+                        chunk = f.read(min(65536, left))
+                        if not chunk: break
+                        try: self.wfile.write(chunk)
+                        except (BrokenPipeError, ConnectionResetError): return
+                        left -= len(chunk)
+                return
         super().do_GET()
 
     def do_POST(self):

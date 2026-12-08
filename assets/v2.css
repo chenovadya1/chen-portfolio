@@ -20,9 +20,9 @@ img, video { display: block; }
 .serif { font-family: var(--serif); font-weight: 400; color: var(--serif-ink); letter-spacing: -0.005em; font-feature-settings: "liga", "kern"; }
 .serif em, .serif .it { font-style: italic; }
 .name { font-size: 28px; line-height: 28.56px; }
-.t15 { font-size: 15px; line-height: 16.8px; letter-spacing: -0.02em; }
+.t15 { font-size: 16px; line-height: 17.92px; letter-spacing: -0.02em; }
 .t16 { font-size: 16px; line-height: 17.92px; letter-spacing: -0.02em; }
-.t14 { font-size: 14px; line-height: 16.8px; letter-spacing: -0.02em; }
+.t14 { font-size: 16px; line-height: 17.92px; letter-spacing: -0.02em; }
 .row { display: flex; }
 .mobile-only { display: none; }
 
@@ -36,12 +36,32 @@ img, video { display: block; }
 
 /* ================= HOME ================= */
 .home { min-height: 100vh; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 64px; padding: 16px 16px 48px; } /* extra bottom room so the browser's link preview bar doesn't cover the list */
-.home-bottom { display: flex; justify-content: space-between; align-items: stretch; gap: 48px; }
-.projects { display: flex; flex-direction: column; gap: 32px; }
-.project { display: flex; align-items: flex-start; gap: 12px; transition: opacity .3s var(--ease); }
-.project .ttl { font-size: 80px; line-height: 56px; letter-spacing: -0.02em; white-space: nowrap; }
-.project .tags { display: flex; gap: 12px; padding-top: 19px; white-space: nowrap; }
-.aside { width: 440px; flex: 0 0 440px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+/* Home sits on the project-page grid (1440: title 16–617 | 44 | paragraph column 661–1035 | 16 | second column 1051–1424).
+   Year + tags start on the paragraph line, the bio and contact sit in the second column. */
+.home-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 44px 373.5px 16px 373.5px; align-items: end; gap: 0; }
+.projects { --fs: clamp(44px, calc((100vw - 839px) / 9), 80px); grid-column: 1 / 4; display: grid; grid-template-columns: subgrid; row-gap: 32px; }
+.project { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; transition: opacity .35s var(--ease); }
+.project .ttl { grid-column: 1; font-size: var(--fs); line-height: calc(var(--fs) * .7); letter-spacing: -0.02em; white-space: nowrap; transition: transform .45s var(--ease-in); }
+.project .tags { grid-column: 3; display: flex; gap: 12px; padding-top: calc(var(--fs) * .2375); white-space: nowrap; }
+.project .tags .yr { margin-right: 4px; }
+/* entrance: each title rises out from behind its own line, the tags follow */
+@keyframes line-up { from { transform: translateY(100px); clip-path: inset(-30px -20px 70px -20px); } to { transform: none; clip-path: inset(-30px -20px -30px -20px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .project.in { animation: none; }
+  .project.in .ttl { animation: line-up .95s var(--ease-in) backwards; animation-delay: var(--d, 0s); }
+  .project.in .tags { animation: rise .6s var(--ease-in) backwards; animation-delay: calc(var(--d, 0s) + .3s); }
+}
+.aside { grid-column: 5; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+/* contact in the top bar, on the project-page nav lines: email = Previous line, CV = Next (right edge) */
+.home-top { display: grid; grid-template-columns: minmax(0, 1fr) 44px 373.5px 16px 373.5px; align-items: start; }
+.home-top .name { grid-column: 1; }
+.home-contact { display: contents; }
+.home-contact > a { grid-column: 3; justify-self: start; }
+.home-contact .c2 { grid-column: 5; display: flex; justify-content: space-between; }
+.home-contact a { transition: opacity .3s var(--ease); }
+@media (prefers-reduced-motion: no-preference) { .home-contact.in > * { animation: rise .55s var(--ease-in) backwards; animation-delay: .9s; } }
+.aside .contact-row { display: none; }
+@media (1000px <= width < 1200px) { .project .ttl { white-space: normal; } }
 .bio { font-size: 28px; line-height: 28.56px; }
 .contact-row { display: flex; justify-content: space-between; align-items: flex-end; }
 .contact { display: flex; flex-direction: column; gap: 4px; }
@@ -50,22 +70,29 @@ img, video { display: block; }
 
 @media (hover: hover) {
   .projects:has(.project:hover) .project:not(:hover) { opacity: .15; }
+  .project:hover .ttl { transform: translateX(14px); }
   .contact-row:has(a:hover) a:not(:hover) { opacity: .15; }
+  .home-contact:has(a:hover) a:not(:hover) { opacity: .15; }
 }
 
 @media (width < 1000px) {
+  .t14, .t15, .t16 { font-size: 14px; line-height: 16.8px; }
   .home { justify-content: flex-start; }
   .name, .bio { font-size: 23px; line-height: 23.46px; }
-  .home-bottom { flex-direction: column; gap: 64px; }
-  .projects { gap: 12px; }
-  .project { flex-direction: column; gap: 2px; }
+  .home-bottom { display: flex; flex-direction: column; align-items: stretch; gap: 64px; }
+  .home-top { display: block; }
+  .home-contact { display: none; }
+  .aside .contact-row { display: block; }
+  .projects { display: flex; flex-direction: column; gap: 12px; }
+  .project { display: flex; flex-direction: column; gap: 2px; }
+  .project .yr { display: none; }
   .project .ttl { font-size: 44px; line-height: 41.8px; }
   .project .tags { padding-top: 0; font-size: 14px; line-height: 16.8px; }
-  .aside { width: auto; flex: none; justify-content: flex-start; }
+  .aside { width: auto; flex: none; min-width: 0; justify-content: flex-start; }
   .contact-row { display: block; }
   .contact-row > .cv { display: none; }
   .contact .label { font-size: 14px; line-height: 15.68px; }
-  .contact .details { justify-content: space-between; font-size: 15px; line-height: 16.8px; }
+  .contact .details { justify-content: space-between; font-size: 14px; line-height: 16.8px; }
   .contact .details .cv { display: block; font-size: 14px; line-height: 15.68px; }
   .mobile-only { display: block; }
 }
@@ -139,6 +166,15 @@ img, video { display: block; }
 .hx-carousel { background: #edeae4; }
 .hx-carousel video { display: block; width: 100%; aspect-ratio: 1440 / 709; object-fit: cover; }
 /* 03: three cropped screens, bottom-aligned; each crop uses its own width (cqw) so it scales as one */
+.hx-piggy { position: relative; height: calc(900 * var(--u)); overflow: hidden; background:
+  radial-gradient(55% 60% at 30% 55%, #ffd6bd 0%, rgb(255 214 189 / 0) 100%),
+  radial-gradient(45% 50% at 85% 100%, #f3dccb 0%, rgb(243 220 203 / 0) 100%), #f9f4f1; }
+.hx-piggy .pig { position: absolute; left: calc(110 * var(--u)); top: calc(110 * var(--u)); width: calc(640 * var(--u)); height: auto; }
+.hx-piggy .card { position: absolute; left: calc(860 * var(--u)); top: calc(185 * var(--u)); width: calc(440 * var(--u)); height: auto; border-radius: calc(27 * var(--u)); box-shadow: 0 calc(30 * var(--u)) calc(70 * var(--u)) rgb(150 80 40 / .16); }
+@keyframes pig-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(calc(-22 * var(--u))) rotate(1.5deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hx-piggy .pig { animation: pig-float 6s ease-in-out infinite; }
+}
 .hx-sheets { background: #161616; display: flex; justify-content: center; align-items: flex-end; gap: calc(40 * var(--u)); padding: calc(70 * var(--u)); }
 .hx-sheets .crop { position: relative; flex: none; width: calc(407 * var(--u)); overflow: hidden; border-radius: calc(28.7 * var(--u)); container-type: inline-size; background: #fff; }
 .hx-sheets .crop > * { position: absolute; display: block; height: auto; }
@@ -148,6 +184,40 @@ img, video { display: block; }
 .c-heads video { width: calc(421.7 / 407 * 100cqw); left: calc(-7.5 / 407 * 100cqw); top: calc(-325 / 407 * 100cqw); }
 .c-private { aspect-ratio: 407 / 563; }
 .c-private video { width: calc(420.5 / 407 * 100cqw); left: calc(-6.9 / 407 * 100cqw); top: calc(-333 / 407 * 100cqw); }
+
+/* Healthee App (product UI): chapter captions, phone screens, floating For you cards, desktop screens */
+.ha-cap { display: flex; gap: 44px; padding: calc(150 * var(--u)) 16px calc(48 * var(--u)); }
+.ha-cap h2 { flex: 1 1 auto; margin: 0; font-weight: 400; font-size: 44px; line-height: 1; letter-spacing: -0.02em; display: flex; flex-direction: column; gap: 4px; }
+.ha-cap h2 .t14 { color: inherit; letter-spacing: 0; }
+.ha-cap p { flex: 0 0 763px; margin: 0; padding-right: 390px; box-sizing: border-box; }
+.ha-hero { background: #f9f4f1; }
+.ha-hero video { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 440; object-fit: cover; }
+.ha-phones { background: #efe9e3; display: flex; justify-content: center; align-items: flex-start; gap: calc(48 * var(--u)); padding: calc(120 * var(--u)) 0; }
+.ha-phones > * { display: block; width: calc(320 * var(--u)); height: auto; aspect-ratio: 750 / 1626; object-fit: cover; border-radius: calc(40 * var(--u)); background: #f7f3f0; box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(60 40 20 / .14); }
+.ha-four { gap: calc(36 * var(--u)); }
+.ha-four > * { width: calc(268 * var(--u)); border-radius: calc(34 * var(--u)); }
+.ha-desk { background: #e7e1da; padding: calc(110 * var(--u)) calc(120 * var(--u)); }
+.ha-desk img { display: block; width: 100%; height: auto; border-radius: calc(14 * var(--u)); box-shadow: 0 calc(24 * var(--u)) calc(70 * var(--u)) rgb(60 40 20 / .16); }
+.ha-warm { background: #f3d9c7; }
+.ha-pair { background: #e7e1da; display: flex; gap: calc(32 * var(--u)); padding: 0 calc(120 * var(--u)) calc(110 * var(--u)); }
+.ha-pair img { display: block; flex: 1 1 0; min-width: 0; height: auto; border-radius: calc(12 * var(--u)); box-shadow: 0 calc(18 * var(--u)) calc(50 * var(--u)) rgb(60 40 20 / .14); }
+/* For you (Chen's Figma direction, 41:36): three equal columns of real cards floating on the app's ground.
+   Spacing: 12 inside a pair, 24 down a column, 32 between columns. One card radius (61px source = 24 at these sizes).
+   The two recordings are placed by their own pixels so the pill / the cards line up with the column edges;
+   their ground is the app's (#f9f4f1), the same as this block, so they have no visible edge. */
+.ha-fy { background: #f9f4f1; padding: calc(130 * var(--u)) calc(120 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr); column-gap: calc(32 * var(--u)); align-items: start; }
+.ha-fy .col { display: flex; flex-direction: column; gap: calc(24 * var(--u)); min-width: 0; container-type: inline-size; }
+/* inside a column, cqw is the column's width (378.67 at 1440), so in-column sizes are written against it */
+.ha-fy .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3.17cqw; }
+.ha-fy .card { display: block; width: 100%; height: auto; border-radius: 6.34cqw; /* 61px source radius at the column width */ box-shadow: 0 2.64cqw 7.92cqw rgb(70 50 30 / .08); }
+.ha-fy .clip { position: relative; container-type: inline-size; }
+.ha-fy .clip video { position: absolute; display: block; height: auto; }
+/* toggle clip: 1160 wide, the pill spans x 40..1120 and y 30..316 */
+.ha-fy .toggle { height: calc(286 / 1080 * 100cqw); }
+.ha-fy .toggle video { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-composite: intersect; width: calc(1160 / 1080 * 100cqw); left: calc(-40 / 1080 * 100cqw); top: calc(-30 / 1080 * 100cqw); }
+/* appointments clip: 1000 wide, the cards span x 18..982; open, the list runs from y 18 to 655 */
+.ha-fy .appts { height: calc(637 / 964 * 100cqw); }
+.ha-fy .appts video { width: calc(1000 / 964 * 100cqw); left: calc(-18 / 964 * 100cqw); top: calc(-18 / 964 * 100cqw); }
 
 @media (width < 1000px) {
   .proj { gap: 48px; }
@@ -195,6 +265,22 @@ img, video { display: block; }
   .hx-photo { height: auto; background-position: 50% 50%; background-size: cover; }
   .hx-carousel video { aspect-ratio: auto; height: 300px; }
   .hx-mockup video { height: auto; aspect-ratio: 4 / 5; }
+  .hx-piggy { height: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 16px 40px; }
+  .hx-piggy .pig, .hx-piggy .card { position: static; }
+  .hx-piggy .pig { width: 78%; }
+  .hx-piggy .card { width: 82%; border-radius: 4.5vw; }
   .hx-sheets { gap: 10px; padding: 40px 16px; }
   .hx-sheets .crop { width: calc((100% - 20px) / 3); border-radius: 8px; }
+  .ha-cap { flex-direction: column; gap: 12px; padding: 56px 16px 20px; }
+  .ha-cap h2 { font-size: 28px; gap: 2px; }
+  .ha-cap p { flex: none; padding-right: 0; font-size: 14px; line-height: 16.8px; }
+  .ha-phones { gap: 10px; padding: 40px 16px; }
+  .ha-phones > * { width: calc((100% - 20px) / 3); border-radius: 12px; }
+  .ha-four { flex-wrap: wrap; }
+  .ha-four > * { width: calc((100% - 10px) / 2); }
+  .ha-desk { padding: 32px 16px; }
+  .ha-pair { flex-direction: column; gap: 16px; padding: 0 16px 32px; }
+  .ha-desk img, .ha-pair img { border-radius: 6px; }
+  .ha-fy { grid-template-columns: 1fr; row-gap: 24px; padding: 40px 16px; }
+  .ha-fy .col { gap: 16px; }
 }

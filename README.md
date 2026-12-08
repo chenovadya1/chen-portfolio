@@ -23,5 +23,5 @@ then open http://localhost:5210
 - `tools/compare.mjs` — screenshots local vs live to check they match
 
 ## Known (copied as is)
-Typos from the original: "Graphig Designer", "Arava Institue", "Exebition", "Teal Geeen"/"Lime Geeen" in the Pepper palette,
+Typos from the original: "Graphig Designer", "Arava Institue", "Exebition" (fixed 2026-12-08), "Teal Geeen"/"Lime Geeen" in the Pepper palette,
 and the Bituach Yashir page footer says "Project Name".
