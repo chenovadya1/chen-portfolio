@@ -56,27 +56,18 @@
     <!-- 02 For you: the real cards cut out of the app, on the app's own ground -->
     <div class="ha-cap">
       <h2><span class="t14">02</span>For you</h2>
-      <p class="t16">A feed where every card does one job: talk to a doctor, see the next visit, track the deductible, keep the insurance card at hand. Small motions carry it, like the glass toggle and the appointments that open into a list.</p>
+      <p class="t16">For you is the app's home feed. Each card is about one thing a member might need right now: talking to a doctor, checking the deductible, finding the insurance card. Motion is kept small and only where it helps, like the Ask / For you switch and the next appointment that expands into the full list.</p>
     </div>
-    <div class="blk ha-fy">
-      <div class="col">
-        <img class="card" src="assets/healthee-app/cards/card-insurance.png" alt="Insurance card stack" loading="lazy">
-        <div class="clip appts"><video src="assets/healthee-app/fy-appointments.mp4" autoplay muted loop playsinline aria-label="Appointments opening into a list and closing"></video></div>
-      </div>
-      <div class="col">
-        <div class="pair">
-          <img class="card" src="assets/healthee-app/cards/card-deduct-ind.png" alt="Individual deductible" loading="lazy">
-          <img class="card" src="assets/healthee-app/cards/card-deduct-fam.png" alt="Family deductible" loading="lazy">
-        </div>
-        <img class="card" src="assets/healthee-app/cards/card-telehealth.png" alt="24/7 free telehealth" loading="lazy">
-      </div>
-      <div class="col">
-        <div class="clip toggle"><video src="assets/healthee-app/fy-toggle.mp4" autoplay muted loop playsinline aria-label="The Ask / For you toggle sliding between tabs"></video></div>
-        <div class="pair">
-          <img class="card" src="assets/healthee-app/cards/card-perk-rx.png" alt="Prescription discounts perk" loading="lazy">
-          <img class="card" src="assets/healthee-app/cards/card-perk-wellness.png" alt="Wellness library perk" loading="lazy">
-        </div>
-      </div>
+    <!-- feature tiles (built in tools/fy-tiles.html, rendered with tools/render-tiles.mjs): each For you card on its own square, on a brand photo or a solid colour -->
+    <div class="blk ha-tiles">
+      <div class="tile"><img src="assets/healthee-app/tiles/t6.jpg" alt="Ask and For you" loading="lazy">
+        <div class="glass-toggle" role="img" aria-label="The Ask / For you toggle sliding between tabs"><span class="thumb"></span><img class="lb ask" src="assets/healthee-app/tiles/toggle-ask.png" alt=""><img class="lb fy" src="assets/healthee-app/tiles/toggle-foryou.png" alt=""></div></div>
+      <div class="tile"><img src="assets/healthee-app/tiles/t2.jpg" alt="Insurance cards: the card stack" loading="lazy"></div>
+      <div class="tile"><img src="assets/healthee-app/tiles/t1.jpg" alt="Telehealth: the 24/7 free telehealth card" loading="lazy"></div>
+      <div class="tile"><img src="assets/healthee-app/tiles/t5.jpg" alt="Deductibles: individual and family" loading="lazy"></div>
+      <div class="tile"><img src="assets/healthee-app/tiles/t4.jpg" alt="Perks: prescription discounts and wellness library" loading="lazy"></div>
+      <div class="tile"><img src="assets/healthee-app/tiles/t3.jpg" alt="Appointments" loading="lazy">
+        <div class="panel appts"><video src="assets/healthee-app/fy-appointments.mp4" autoplay muted loop playsinline aria-label="Appointments opening into a list and closing"></video></div></div>
     </div>
 
     <!-- 03 Onboarding (screens not shown on the illustrations page) -->
@@ -154,5 +145,10 @@
   io.observe(v);
 })();
 </script>
+<script>/* For you: the Ask / For you glass toggle switches itself every 2.6s while on screen */
+(() => { const t = document.querySelector('.ha-tiles .glass-toggle'); if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let seen = false; new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(t);
+  setInterval(() => { if (!seen || document.hidden) return; t.classList.add('lift'); setTimeout(() => t.classList.toggle('on'), 80); setTimeout(() => t.classList.remove('lift'), 620); }, 2600);
+})();</script>
 </body>
 </html>

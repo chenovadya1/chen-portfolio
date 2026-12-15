@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- For you feature tiles (1080 × 1080 each), in the spirit of the PEPPER feature grid.
+     Render each tile:  fy-tiles.html?t=1 … ?t=6  → screenshot the .tile element → assets/healthee-app/tiles/tN.jpg
+     Tile 3 holds the appointments clip (the page draws it at PANEL, in % of the tile); tile 6 gets a live glass
+     Ask / For you toggle on the page (labels rendered by render-tiles.mjs). Add &preview to see the clip here too.
+     Licensed fonts are only used locally to rasterize; never published. -->
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Tiempos'; src: url('file:///Users/chen.ovadya/Healthee%20Projects/bolt-ds/assets/fonts/TiemposHeadline-Regular.otf'); }
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #888; }
+  .tile { position: relative; width: 1080px; height: 1080px; overflow: hidden; }
+  .card { position: absolute; left: 90px; top: 90px; width: 900px; filter: drop-shadow(0 24px 48px rgb(60 30 10 / .14)); }
+  .pair { position: absolute; left: 90px; top: 90px; width: 900px; display: flex; gap: 36px; filter: drop-shadow(0 24px 48px rgb(60 30 10 / .14)); }
+  .pair img { width: calc(50% - 18px); }
+  .panel { position: absolute; left: 90px; top: 90px; width: 900px; border-radius: 56px; background: #f6f3ee; box-shadow: 0 24px 48px rgb(60 30 10 / .14); overflow: hidden; }
+  .panel video { position: absolute; }
+  h2 { position: absolute; left: 76px; bottom: 64px; font: 400 84px/1 'Tiempos', Georgia, serif; letter-spacing: -0.02em; }
+</style></head>
+<body>
+<script>
+// each tile: a solid colour or a Healthee brand photo (real photography, from the brand kit), the UI on top, and its title
+var CARDS = '../assets/healthee-app/cards/';
+var PH = '../assets/healthee-app/photos/';   // generated photos (Nano Banana Pro, 2026-12-15, round 3: sunny editorial, close-up / medium mix)
+var TILES = {
+  1: { title: 'Telehealth', ink: '#fff', photo: { src: PH + 'telehealth.jpg', size: '108% auto', pos: '30% 100%' }, place: { left: 110, top: 470, width: 860 },
+       ui: '<img class="card" src="' + CARDS + 'card-telehealth.png">' },
+  2: { title: 'Insurance cards', ink: '#fff', bg: '#f9622e',
+       ui: '<img class="card" src="' + CARDS + 'card-insurance.png">' },
+  3: { title: 'Appointments', ink: '#1b1b1b', bg: '#f5f4f0',
+       panel: { h: 612, video: '../assets/healthee-app/fy-appointments.mp4' } },
+  4: { title: 'Perks', ink: '#fff', photo: { src: PH + 'perks.jpg', size: '110% auto', pos: '0% 0%' }, place: { left: 40, top: 40, width: 680 },
+       ui: '<div class="pair"><img src="' + CARDS + 'card-perk-rx.png"><img src="' + CARDS + 'card-perk-wellness.png"></div>' },
+  5: { title: 'Deductibles', ink: '#1b1b1b', bg: '#c6d7e5',   // Bolt DS neutral.surface.wallet (the For-you card wallet ground)
+       ui: '<div class="pair"><img src="' + CARDS + 'card-deduct-ind.png"><img src="' + CARDS + 'card-deduct-fam.png"></div>' },
+  6: { title: 'Ask and For you', ink: '#fff', photo: { src: PH + 'ask.jpg', size: '100% auto', pos: '0% 0%' }, place: { left: 90, top: 600, width: 900 },
+       panel: { h: 273, video: '../assets/healthee-app/fy-toggle.mp4' } }
+};
+var q = new URLSearchParams(location.search), n = +(q.get('t') || 1), T = TILES[n];
+var tile = document.createElement('div'); tile.className = 'tile';
+if (T.photo) tile.style.background = 'linear-gradient(to top, rgb(0 0 0 / .42), rgb(0 0 0 / 0) 34%), url(' + T.photo.src + ') ' + T.photo.pos + ' / ' + T.photo.size + ' no-repeat';
+else tile.style.background = T.bg;
+var html = '';
+var P = T.place || { left: 90, top: 90, width: 900 };
+var at = 'left:' + P.left + 'px;top:' + P.top + 'px;width:' + P.width + 'px';
+if (T.ui) html += T.ui.replace(/class="(card|pair)"/, 'class="$1" style="' + at + '"');
+if (T.panel && q.has('preview')) html += '<div class="panel" style="' + at + ';height:' + T.panel.h + 'px"><video src="' + T.panel.video + '" muted autoplay loop style="width:100%;left:0;top:0"></video></div>';
+html += '<h2 style="color:' + T.ink + '">' + T.title + '</h2>';
+tile.innerHTML = html;
+document.body.appendChild(tile);
+window.PANEL = T.panel ? { left: P.left / 1080, top: P.top / 1080, width: P.width / 1080, height: T.panel.h / 1080 } : null;
+</script>
+</body></html>
