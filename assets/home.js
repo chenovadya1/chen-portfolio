@@ -28,11 +28,12 @@
   }
 
   // --- mobile: the CV sits inside the contact link; open the CV instead of the email ---
-  document.querySelectorAll('.cv[data-href]').forEach(function (cv) {
+  document.querySelectorAll('.cv[data-href], .amp[data-href]').forEach(function (cv) {
     cv.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      window.open(cv.getAttribute('data-href'), '_blank', 'noopener');
+      if (cv.hasAttribute('data-same')) location.href = cv.getAttribute('data-href');   // the drawer opens in place
+      else window.open(cv.getAttribute('data-href'), '_blank', 'noopener');
     });
   });
 })();

@@ -28,7 +28,7 @@
 .v2 .p-nav { width: 763px; display: flex; justify-content: space-between; }
 .v2 .p-intro { display: flex; gap: 44px; padding: 0 16px; }
 .v2 .p-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.v2 .p-title h1 { font-weight: 400; font-size: 80px; line-height: 56px; letter-spacing: -0.02em; }
+.v2 .p-title h1 { font-weight: 400; font-size: var(--title); line-height: calc(var(--title) * .7); letter-spacing: -0.02em; }
 .v2 .p-title .tags { display: none; } /* tags stay on the home list only */
 .v2 .p-text { width: 763px; flex: 0 0 763px; display: flex; gap: 16px; }
 .v2 .p-text > div { flex: 1 1 0; display: flex; flex-direction: column; gap: 17.92px; }
@@ -50,7 +50,7 @@
   .v2 .p-nav { display: none; }
   .v2 .p-intro { flex-direction: column; gap: 0; }
   .v2 .p-title { gap: 2px; }
-  .v2 .p-title h1 { font-size: 44px; line-height: 41.8px; }
+  .v2 .p-title h1 { font-size: var(--title); line-height: calc(var(--title) * .95); }
   .v2 .p-title .tags { gap: 12px; font-size: 14px; line-height: 16.8px; }
   .v2 .p-text { width: auto; flex: none; flex-direction: column; gap: 16px; padding-top: 24px; font-size: 14px; line-height: 16.8px; }
   .v2 .p-text > div { gap: 16.8px; }
@@ -62,3 +62,9 @@
 .v2 .p-text > .meta-m { display: none; }
 @media (width < 1000px) { .v2 .p-text > .meta-m { display: flex; flex: none; flex-direction: row; gap: 16px; padding-top: 8px; } }
 @media (width < 1000px) { .v2 .p-text > div:empty { display: none; } }
+
+/* type scale for pages that load only this sheet; Figma-exported labels set in an unknown font name use the site sans */
+:root { --title: clamp(34px, calc((100vw - 839px) / 11.5), 60px); }
+@media (width < 1000px) { :root { --title: 32px; } }
+[data-breakpoint-id] .css-nf5ac4 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif !important; }
+@media (width < 1000px) { [data-breakpoint-id] .css-gv00xf { font-size: 14px !important; line-height: 16.8px !important; } }

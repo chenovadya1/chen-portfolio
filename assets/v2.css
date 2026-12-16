@@ -3,6 +3,9 @@
 @import url('fonts/eb-garamond.css');
 
 :root {
+  /* type scale (shared by every page): title = home project names, page titles, Next project.
+     Everything else: serif 28 (name, bio), section heading 28, text 16 — 14 / 23 / 32 on mobile. */
+  --title: clamp(34px, calc((100vw - 839px) / 11.5), 60px);
   --ink: #2e2e2e;
   --serif-ink: #141414;
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -10,6 +13,7 @@
   --ease: cubic-bezier(.4, 0, .2, 1);
   --ease-in: cubic-bezier(.2, .7, .2, 1);
 }
+@media (width < 1000px) { :root { --title: 32px; } }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #fdfdfd; color: var(--ink); }
 body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
@@ -39,7 +43,7 @@ img, video { display: block; }
 /* Home sits on the project-page grid (1440: title 16–617 | 44 | paragraph column 661–1035 | 16 | second column 1051–1424).
    Year + tags start on the paragraph line, the bio and contact sit in the second column. */
 .home-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 44px 373.5px 16px 373.5px; align-items: end; gap: 0; }
-.projects { --fs: clamp(44px, calc((100vw - 839px) / 9), 80px); grid-column: 1 / 4; display: grid; grid-template-columns: subgrid; row-gap: 32px; }
+.projects { --fs: var(--title); grid-column: 1 / 4; display: grid; grid-template-columns: subgrid; row-gap: calc(var(--fs) * .48); /* gap keeps the original 32 : 67 ratio to the name size */ }
 .project { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; transition: opacity .35s var(--ease); }
 .project .ttl { grid-column: 1; font-size: var(--fs); line-height: calc(var(--fs) * .7); letter-spacing: -0.02em; white-space: nowrap; transition: transform .45s var(--ease-in); }
 .project .tags { grid-column: 3; display: flex; gap: 12px; padding-top: calc(var(--fs) * .2375); white-space: nowrap; }
@@ -83,17 +87,17 @@ img, video { display: block; }
   .home-top { display: block; }
   .home-contact { display: none; }
   .aside .contact-row { display: block; }
-  .projects { display: flex; flex-direction: column; gap: 12px; }
+  .projects { display: flex; flex-direction: column; gap: 9px; /* 12 : 44 kept at the 32px size */ }
   .project { display: flex; flex-direction: column; gap: 2px; }
   .project .yr { display: none; }
-  .project .ttl { font-size: 44px; line-height: 41.8px; }
+  .project .ttl { font-size: var(--title); line-height: calc(var(--title) * .95); }
   .project .tags { padding-top: 0; font-size: 14px; line-height: 16.8px; }
   .aside { width: auto; flex: none; min-width: 0; justify-content: flex-start; }
   .contact-row { display: block; }
   .contact-row > .cv { display: none; }
-  .contact .label { font-size: 14px; line-height: 15.68px; }
+  .contact .label { font-size: 14px; line-height: 16.8px; }
   .contact .details { justify-content: space-between; font-size: 14px; line-height: 16.8px; }
-  .contact .details .cv { display: block; font-size: 14px; line-height: 15.68px; }
+  .contact .details .cv { display: block; font-size: 14px; line-height: 16.8px; }
   .mobile-only { display: block; }
 }
 
@@ -108,7 +112,7 @@ img, video { display: block; }
 .p-nav { width: 763px; display: flex; justify-content: space-between; }
 .p-intro { display: flex; gap: 44px; padding: 0 16px; }
 .p-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.p-title h1 { font-weight: 400; font-size: 80px; line-height: 56px; letter-spacing: -0.02em; }
+.p-title h1 { font-weight: 400; font-size: var(--title); line-height: calc(var(--title) * .7); letter-spacing: -0.02em; }
 .p-title .tags { display: none; } /* tags stay on the home list only */
 .p-text { width: 763px; flex: 0 0 763px; display: flex; gap: 16px; }
 .p-text > div { flex: 1 1 0; display: flex; flex-direction: column; gap: 24px; }
@@ -156,7 +160,7 @@ img, video { display: block; }
 .hx-row > * { width: calc(300 * var(--u)); height: auto; border-radius: calc(16 * var(--u)); background: #fff; }
 .hx-light { background: #edeae4; }
 .hx-dark { background: #161616; }
-.p-title h1.two { line-height: 71px; }
+.p-title h1.two { line-height: calc(var(--title) * .89); }
 /* 00: phone mockup video (4:5), cropped to a 1440x1000 band around the phone */
 .hx-mockup { background: #1a1410; }
 .hx-mockup video { display: block; width: 100%; height: calc(1000 * var(--u)); object-fit: cover; object-position: 50% 46%; }
@@ -187,7 +191,7 @@ img, video { display: block; }
 
 /* Healthee App (product UI): chapter captions, phone screens, floating For you cards, desktop screens */
 .ha-cap { display: flex; gap: 44px; padding: calc(150 * var(--u)) 16px calc(48 * var(--u)); }
-.ha-cap h2 { flex: 1 1 auto; margin: 0; font-weight: 400; font-size: 44px; line-height: 1; letter-spacing: -0.02em; display: flex; flex-direction: column; gap: 4px; }
+.ha-cap h2 { flex: 1 1 auto; margin: 0; font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: -0.02em; display: flex; flex-direction: column; gap: 4px; }
 .ha-cap h2 .t14 { color: inherit; letter-spacing: 0; }
 .ha-cap p { flex: 0 0 763px; margin: 0; padding-right: 390px; box-sizing: border-box; }
 .ha-hero { background: #f9f4f1; }
@@ -256,7 +260,7 @@ img, video { display: block; }
   .p-nav { display: none; }
   .p-intro { flex-direction: column; gap: 0; }
   .p-title { gap: 2px; }
-  .p-title h1 { font-size: 44px; line-height: 41.8px; }
+  .p-title h1 { font-size: var(--title); line-height: calc(var(--title) * .95); }
   .p-title .tags { gap: 12px; font-size: 14px; line-height: 16.8px; }
   .p-text { width: auto; flex: none; flex-direction: column; gap: 16px; padding-top: 24px; font-size: 14px; line-height: 16.8px; }
   .p-text > div { display: contents; }
@@ -292,7 +296,7 @@ img, video { display: block; }
   .hx-hero video { height: calc(460 * var(--u)); }
   .hx-row { gap: 10px; padding: 40px 16px; }
   .hx-row > * { width: calc((100% - 20px) / 3); border-radius: 6px; }
-  .p-title h1.two { line-height: 41.8px; }
+  .p-title h1.two { line-height: calc(var(--title) * .95); }
   .hx-photo { height: auto; background-position: 50% 50%; background-size: cover; }
   .hx-carousel video { aspect-ratio: auto; height: 300px; }
   .hx-mockup video { height: auto; aspect-ratio: 4 / 5; }
@@ -303,7 +307,7 @@ img, video { display: block; }
   .hx-sheets { gap: 10px; padding: 40px 16px; }
   .hx-sheets .crop { width: calc((100% - 20px) / 3); border-radius: 8px; }
   .ha-cap { flex-direction: column; gap: 12px; padding: 56px 16px 20px; }
-  .ha-cap h2 { font-size: 28px; gap: 2px; }
+  .ha-cap h2 { font-size: 23px; gap: 2px; }
   .ha-cap p { flex: none; padding-right: 0; font-size: 14px; line-height: 16.8px; }
   .ha-phones { gap: 10px; padding: 40px 16px; }
   .ha-phones > * { width: calc((100% - 20px) / 3); border-radius: 12px; }
@@ -315,3 +319,78 @@ img, video { display: block; }
   .ha-fy { grid-template-columns: 1fr; row-gap: 24px; padding: 40px 16px; }
   .ha-fy .col { gap: 16px; }
 }
+
+/* the anchor where the phone number used to be (top bar, mobile contact row): Garamond's italic ampersand */
+.amp { font-family: var(--serif); font-style: italic; font-size: 28px; line-height: 0; color: var(--serif-ink); display: inline-block; transition: opacity .3s var(--ease); }
+.home-contact .amp { position: relative; top: 4px; }
+@media (width < 1000px) { .contact .details .amp { font-size: 21px; line-height: 16.8px; position: relative; top: 1px; } }   /* mobile: the & (to the drawer) sits where the phone was */
+
+/* bio photo, set into the first two lines like an inset picture in a printed column.
+   Desktop: closed until the paragraph is hovered, then the slot opens (pushing the first lines in) and the
+   photo un-crops into it. Mobile: always open. */
+.bio-ph { float: left; width: 0; height: calc(28.6px * 3 - 6px); margin: 5px 0 0 0; overflow: hidden; position: relative;
+  transition: width .42s cubic-bezier(.2, .8, .2, 1), margin-right .42s cubic-bezier(.2, .8, .2, 1); }
+.bio-ph::before { content: ""; position: absolute; inset: 0; width: 62px; background: url(me-sq.jpg) center / cover;
+  clip-path: inset(50% 50% 50% 50% round 2px); transform: scale(1.25);
+  transition: clip-path .5s cubic-bezier(.2, .8, .2, 1), transform .6s cubic-bezier(.2, .8, .2, 1); }
+@media (hover: hover) and (width >= 1000px) {
+  .bio:hover .bio-ph { width: 62px; margin-right: 18px; }
+  .bio:hover .bio-ph::before { clip-path: inset(0 0 0 0 round 2px); transform: none; transition-delay: .06s; }
+}
+@media (width < 1000px) {
+  .bio-ph { width: 50px; height: calc(23.46px * 3 - 5px); margin: 4px 14px 0 0; opacity: 0; transition: opacity .8s var(--ease) .45s; }
+  .bio-ph::before { width: 50px; clip-path: none; transform: none; }
+  .bio.open .bio-ph { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .bio-ph, .bio-ph::before { transition: none; } }
+
+/* the phone under the name: Garamond's figures are all cap-height (the site's subset has no old-style ones),
+   so a row of them reads bigger than 28px words; set a touch smaller, on the same line height */
+.name .it { font-size: 25px; }
+@media (width < 1000px) { .name .it { font-size: 20.5px; } }
+
+/* desktop: break before "I work" so the line doesn't jump down when the photo opens on hover (mobile: photo always open) */
+@media (width < 1000px) { .bio-br { display: none; } }
+
+/* ── The drawer (drawer.html, behind the & in the home top bar) ─────────────────────────────
+   A negative of the site: warm near-black ground, off-white type; same header, grid and type scale. */
+body.dark-page { background: #161515; }
+.drawer { background: #161515; color: #f1ede6; padding-bottom: 160px; }
+.drawer .p-title h1 .amp { font-size: 1.05em; line-height: 0; color: inherit; position: relative; top: .02em; margin-right: .04em; }
+.drawer .p-text { color: rgb(241 237 230 / .82); }
+/* loose masonry: four columns, tiles of different shapes; each picture is cropped to its tile, the full one opens on click.
+   Grid rows of 4px: assets/drawer.js sets each figure's row span from its height, so things pack like a masonry and a
+   .wide figure can take two columns. */
+.drawer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 4px; grid-auto-flow: row dense; column-gap: 16px; align-items: start; padding: 120px 16px 0; }
+.drawer-grid figure { margin: 0; padding-bottom: 40px; transition: opacity .3s var(--ease); }
+.drawer-grid figure.wide { grid-column: span 2; }
+.drawer-grid .pair { display: flex; gap: 16px; }
+.drawer-grid .pair .ph { flex: 1 1 0; }
+.drawer-grid .ph { position: relative; overflow: hidden; border-radius: 2px; background: #232120; cursor: zoom-in; }
+.drawer-grid .ph img, .drawer-grid .ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.drawer-grid .vid::after { content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-35%, -50%);
+  border-left: 18px solid #fff; border-top: 11px solid transparent; border-bottom: 11px solid transparent; filter: drop-shadow(0 1px 4px rgb(0 0 0 / .45)); }
+.drawer-grid figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; font-size: 14px; line-height: 16.8px; color: rgb(241 237 230 / .55); }
+@media (hover: hover) { .drawer-grid:has(figure:hover) figure:not(:hover) { opacity: .35; } }
+@media (width < 1000px) {
+  .drawer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; padding-top: 56px; }
+  .drawer-grid figure { padding-bottom: 24px; }
+  .drawer-grid .pair { gap: 10px; }
+  .drawer-grid figcaption { padding-top: 6px; font-size: 12px; line-height: 14.4px; }
+}
+/* the enlarged view */
+.lb { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgb(14 13 13 / .96);
+  opacity: 0; pointer-events: none; transition: opacity .25s var(--ease); cursor: zoom-out; }
+.lb.on { opacity: 1; pointer-events: auto; }
+.lb img, .lb video { max-width: calc(100vw - 160px); max-height: calc(100vh - 120px); border-radius: 2px; transform: scale(.97); transition: transform .35s cubic-bezier(.2, .8, .2, 1); cursor: default; }
+.lb.on img, .lb.on video { transform: none; }
+.lb button { position: absolute; padding: 12px 16px; border: 0; background: none; color: rgb(241 237 230 / .7); font: 400 14px/16.8px var(--sans); cursor: pointer; }
+.lb button:hover { color: #f1ede6; }
+.lb .x { top: 8px; right: 0; } .lb .prev { left: 0; top: 50%; transform: translateY(-50%); } .lb .next { right: 0; top: 50%; transform: translateY(-50%); }
+.lb .n { position: absolute; left: 16px; top: 20px; font-size: 14px; line-height: 16.8px; color: rgb(241 237 230 / .55); }
+@media (width < 1000px) {
+  .lb img, .lb video { max-width: 100vw; max-height: calc(100vh - 140px); border-radius: 0; }
+  .lb .prev, .lb .next { top: auto; bottom: 16px; transform: none; }
+}
+/* home: the & opens the drawer */
+a.amp { color: var(--serif-ink); text-decoration: none; pointer-events: auto; }

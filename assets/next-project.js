@@ -20,10 +20,10 @@
     '.p-next{padding:200px 16px 64px}' +
     '.p-next a{display:inline-flex;flex-direction:column;gap:12px;color:inherit;text-decoration:none}' +
     '.p-next .lbl{font-size:16px;line-height:17.92px;letter-spacing:-.02em}' +
-    '.p-next .ttl{font-size:80px;line-height:56px;letter-spacing:-.02em;white-space:nowrap;transition:transform .45s cubic-bezier(.2,.7,.2,1)}' +
+    '.p-next .ttl{font-size:var(--title,80px);line-height:calc(var(--title,80px) * .7);letter-spacing:-.02em;white-space:nowrap;transition:transform .45s cubic-bezier(.2,.7,.2,1)}' +
     '@media (hover:hover){.p-next a:hover .ttl{transform:translateX(14px)}}' +
     '@media (width < 1000px){.p-next{padding:120px 16px 40px}.p-next a{gap:8px}' +
-      '.p-next .lbl{font-size:14px;line-height:16.8px}.p-next .ttl{font-size:44px;line-height:41.8px;white-space:normal}}';
+      '.p-next .lbl{font-size:14px;line-height:16.8px}.p-next .ttl{font-size:var(--title,32px);line-height:calc(var(--title,32px) * .95);white-space:normal}}';
   document.head.appendChild(css);
 
   // small "Next project" over the next project's name, in the title column
